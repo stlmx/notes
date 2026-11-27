@@ -1,3 +1,474 @@
 @use "./variables.scss" as *;
+@use "./wenkai.scss";
 
-// put your custom CSS here!
+// ─────────────────────────────────────────────────────────────────────────────
+// 网站外观。设计上的几条决定（改样式前先看这里）：
+//
+//   1. 一本摊开的笔记本：暖纸色底、墨色字，不用纯黑纯白。颜色在 quartz.config.yaml 的 colors 里。
+//   2. 只用一种字体：霞鹜文楷，正文和标题同一家族，靠字号分层级。代码用系统等宽字体。
+//   3. 霞鹜文楷最粗只有 Medium，所以标题和加粗都是 Medium，绝不让浏览器强行描粗。
+//   4. 只有一种强调色（玫紫），只用在链接上。
+//   5. 用细线和留白分隔内容，不用卡片、阴影和色块。
+//   6. 正文一行约 38 个汉字，行距 1.85，方便长时间阅读。
+//   7. 深色模式是同一套设计的另一种呈现：底色更深、不用阴影，各处对比度和浅色模式一致。
+// ─────────────────────────────────────────────────────────────────────────────
+
+// ── 字体 ────────────────────────────────────────────────────────────────────
+:root:root {
+  // 霞鹜文楷还没加载完时，先用系统自带的楷体顶上，换字体时跳动最小
+  --wenkai:
+    "LXGW WenKai", "Kaiti SC", STKaiti, KaiTi, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --titleFont: var(--wenkai);
+  --headerFont: var(--wenkai);
+  --bodyFont: var(--wenkai);
+  --codeFont: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --measure: 39rem;
+  color-scheme: light;
+}
+
+:root[saved-theme="dark"] {
+  color-scheme: dark;
+}
+
+body {
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+// 标题、加粗、表头一律 Medium
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+thead,
+th,
+strong,
+b {
+  font-weight: 500;
+}
+
+// ── 正文排版 ─────────────────────────────────────────────────────────────────
+.page > #quartz-body .center {
+  > .page-header,
+  > article,
+  > hr,
+  > .page-footer {
+    max-width: var(--measure);
+  }
+}
+
+.page > #quartz-body footer {
+  max-width: var(--measure);
+}
+
+article {
+  font-size: 1.0625rem;
+  line-height: 1.85;
+  line-break: strict;
+  // 中文和英文、数字之间自动留出一点间距（较新的浏览器支持）
+  text-autospace: normal;
+
+  p,
+  li {
+    line-height: 1.85;
+  }
+
+  p {
+    margin: 0 0 1.15em;
+  }
+
+  li {
+    margin: 0.2em 0;
+  }
+
+  ul,
+  ol {
+    padding-left: 1.4em;
+  }
+
+  li::marker {
+    color: var(--gray);
+  }
+
+  h1 {
+    font-size: 1.6rem;
+    line-height: 1.4;
+    margin: 2.6em 0 0.7em;
+  }
+
+  h2 {
+    font-size: 1.35rem;
+    line-height: 1.45;
+    margin: 2.4em 0 0.6em;
+  }
+
+  h3 {
+    font-size: 1.15rem;
+    line-height: 1.5;
+    margin: 2em 0 0.5em;
+  }
+
+  h4,
+  h5,
+  h6 {
+    font-size: 1.0625rem;
+    margin: 1.8em 0 0.4em;
+  }
+
+  hr {
+    margin: 2.6em 0;
+  }
+
+  img {
+    border-radius: 3px;
+  }
+}
+
+.article-title {
+  font-size: 2rem;
+  line-height: 1.3;
+  margin: 2rem 0 0;
+}
+
+.content-meta {
+  color: var(--gray);
+  font-size: 0.9rem;
+  margin: 0.5rem 0 0;
+  font-variant-numeric: tabular-nums;
+
+  // 用间隔号代替英文逗号
+  &[show-comma="true"] > :not(:last-child) {
+    margin-right: 0;
+
+    &::after {
+      content: "·";
+      margin: 0 0.5em;
+    }
+  }
+}
+
+// ── 链接：像书里的注脚，颜色加一条细下划线，不加底色、不加粗 ───────────────────────
+a {
+  font-weight: inherit;
+}
+
+article a,
+.page-footer a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  text-decoration-color: color-mix(in srgb, var(--secondary) 40%, transparent);
+  transition:
+    color 0.15s ease,
+    text-decoration-color 0.15s ease;
+
+  &:hover {
+    text-decoration-color: currentColor;
+  }
+
+  &.internal {
+    background-color: transparent;
+    padding: 0;
+    border-radius: 0;
+    line-height: inherit;
+  }
+}
+
+// 标题旁的锚点和代码块上的复制按钮不需要下划线
+article :is(h1, h2, h3, h4, h5, h6) > a[role="anchor"] {
+  text-decoration: none;
+}
+
+a.internal.tag-link {
+  text-decoration: none;
+  color: var(--gray);
+  border: 1px solid var(--lightgray);
+  border-radius: 999px;
+  padding: 0.05em 0.7em;
+  font-size: 0.85em;
+
+  &:hover {
+    color: var(--secondary);
+    border-color: color-mix(in srgb, var(--secondary) 45%, transparent);
+  }
+}
+
+::selection {
+  background: color-mix(in srgb, var(--secondary) 22%, transparent);
+  color: var(--dark);
+}
+
+:focus-visible {
+  outline: 2px solid var(--secondary);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+// ── 引用、代码、表格 ───────────────────────────────────────────────────────────
+article blockquote:not(.callout) {
+  margin: 1.4em 0;
+  padding: 0 0 0 1.1em;
+  border-left: 2px solid var(--lightgray);
+  color: var(--gray);
+}
+
+.text-highlight {
+  border-radius: 2px;
+  padding: 0 0.15em;
+}
+
+// 行内代码
+article :not(pre) > code {
+  font-size: 0.86em;
+  background: color-mix(in srgb, var(--dark) 6%, transparent);
+  color: var(--dark);
+  border-radius: 3px;
+  padding: 0.12em 0.35em;
+}
+
+// 代码块：浅色模式比纸略深，深色模式比底色略亮
+article pre {
+  background: color-mix(in srgb, var(--dark) 4%, var(--light));
+  border: 1px solid var(--lightgray);
+  border-radius: 4px;
+
+  > code {
+    font-size: 0.84rem;
+    line-height: 1.7;
+  }
+}
+
+.table-container > table {
+  border-collapse: collapse;
+  margin: 1.4em 0;
+  font-size: 1rem;
+
+  th {
+    text-align: left;
+    color: var(--dark);
+    border-bottom: 1px solid var(--gray);
+    padding: 0.45em 1.4em 0.45em 0;
+  }
+
+  td {
+    border-bottom: 1px solid var(--lightgray);
+    padding: 0.5em 1.4em 0.5em 0;
+  }
+
+  tbody tr {
+    background: transparent;
+  }
+
+  tbody tr:last-child td {
+    border-bottom: 0;
+  }
+}
+
+// 提示框：底色和代码块一样是略深的纸色，边框是一条淡线；
+// 各类型自己的颜色只留在标题和图标上，并向墨色靠拢，免得在暖色纸面上显得突兀
+.callout[data-callout] {
+  --bg: color-mix(in srgb, var(--dark) 4%, var(--light));
+  --border: var(--lightgray);
+  border-radius: 4px;
+  margin: 1.4em 0;
+
+  > .callout-title {
+    color: color-mix(in srgb, var(--color) 60%, var(--dark));
+
+    :is(.callout-icon, .fold-callout-icon) {
+      background-color: currentColor;
+    }
+  }
+}
+
+// 正文之后的分隔线：左对齐，和正文同宽
+.page > #quartz-body .center > hr {
+  margin: 2.5rem 0;
+}
+
+// 面包屑：小一号的辅助文字
+.breadcrumb-container {
+  font-size: 0.9rem;
+  color: var(--gray);
+
+  a {
+    color: var(--gray);
+    text-decoration: none;
+
+    &:hover {
+      color: var(--secondary);
+    }
+  }
+}
+
+// 标题、日期与正文之间留出呼吸的空间
+.page > #quartz-body .center > article {
+  margin-top: 1.8rem;
+}
+
+// ── 左侧栏：站名、搜索、目录 ──────────────────────────────────────────────────────
+.page-title {
+  font-size: 1.5rem;
+  font-weight: 500;
+  line-height: 1.3;
+
+  a {
+    color: var(--dark);
+    text-decoration: none;
+
+    &:hover {
+      color: var(--secondary);
+    }
+  }
+}
+
+.search > .search-button {
+  border-radius: 4px;
+
+  > p {
+    color: var(--gray);
+  }
+
+  svg .search-path {
+    stroke: var(--gray);
+  }
+}
+
+.explorer {
+  h2 {
+    font-size: 0.95rem;
+    font-weight: 500;
+  }
+
+  a {
+    color: var(--darkgray);
+    font-weight: 400;
+    opacity: 1;
+
+    &:hover,
+    &.active {
+      color: var(--secondary);
+    }
+  }
+}
+
+// ── 右侧栏：图谱、本页目录、反向链接 ───────────────────────────────────────────────
+.right.sidebar,
+.page-footer {
+  h3 {
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--gray);
+  }
+}
+
+.graph > .graph-outer {
+  border-radius: 4px;
+}
+
+.backlinks a,
+.toc a {
+  background: transparent;
+  text-decoration: none;
+}
+
+// ── 首页：最近更新的笔记列表，一行一篇，细线分隔 ─────────────────────────────────────
+body[data-slug="index"] .center > hr {
+  display: none;
+}
+
+.recent-notes {
+  margin-top: 2.6rem;
+
+  > h3 {
+    margin: 0 0 0.6rem;
+  }
+
+  > ul.recent-ul > li.recent-li {
+    margin: 0;
+    border-top: 1px solid var(--lightgray);
+
+    &:last-child {
+      border-bottom: 1px solid var(--lightgray);
+    }
+
+    .section {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 1.5rem;
+      padding: 0.75rem 0;
+    }
+
+    .desc > h3 {
+      margin: 0;
+      font-size: 1.0625rem;
+      font-weight: 400;
+      color: var(--dark);
+
+      a {
+        color: var(--dark);
+        text-decoration: none;
+
+        &:hover {
+          color: var(--secondary);
+        }
+      }
+    }
+
+    .meta {
+      margin: 0;
+      flex-shrink: 0;
+      color: var(--gray);
+      font-size: 0.9rem;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+}
+
+// ── 页脚 ─────────────────────────────────────────────────────────────────────
+footer {
+  color: var(--gray);
+  font-size: 0.85rem;
+  opacity: 1;
+
+  a {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.22em;
+
+    &:hover {
+      color: var(--secondary);
+    }
+  }
+}
+
+// ── 深色模式：不用阴影，浮层靠细线和略亮的底色区分 ───────────────────────────────────
+:root[saved-theme="dark"] {
+  .popover > .popover-inner,
+  .search > .search-container > .search-space > * {
+    box-shadow: none;
+  }
+
+  .popover > .popover-inner {
+    background-color: color-mix(in srgb, var(--dark) 5%, var(--light));
+  }
+}
+
+// ── 尊重系统的“减弱动态效果”设置 ───────────────────────────────────────────────────
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

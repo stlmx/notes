@@ -1,0 +1,311 @@
+# yaml-language-server: $schema=./quartz/plugins/quartz-plugins.schema.json
+configuration:
+  pageTitle: 我的笔记
+  pageTitleSuffix: ""
+  enableSPA: true
+  enablePopovers: true
+  analytics: null
+  locale: zh-CN
+  baseUrl: stlmx.github.io/notes
+  ignorePatterns:
+    - private
+    - templates
+    - .obsidian
+  theme:
+    # local = 不从 Google Fonts 加载字体（国内访问不了）。
+    # 霞鹜文楷的网页版放在 quartz/static/fonts/ 里，随网站一起托管，见 quartz/styles/custom.scss
+    fontOrigin: local
+    cdnCaching: false
+    typography:
+      header: LXGW WenKai
+      body: LXGW WenKai
+      code: ui-monospace
+    # 配色：暖纸色底、墨色字，只有一种强调色（玫紫，取自 Obsidian 里选的强调色并加深到可读）。
+    # 正文和辅助文字对底色的对比度都在 4.5:1 以上；不用纯黑纯白。
+    colors:
+      lightMode:
+        light: "#f6f2ea" # 纸
+        lightgray: "#e2dbcf" # 细线
+        gray: "#756c62" # 日期等辅助文字
+        darkgray: "#37322d" # 正文
+        dark: "#1f1b18" # 标题
+        secondary: "#8f3f74" # 链接
+        tertiary: "#6d2d58" # 链接悬停
+        highlight: rgba(143, 63, 116, 0.07)
+        textHighlight: "#f1dc8c99"
+      darkMode:
+        light: "#1b1918"
+        lightgray: "#332f2c"
+        gray: "#9c938a"
+        darkgray: "#d9d2c8"
+        dark: "#f0eae1"
+        secondary: "#dfa3ca"
+        tertiary: "#edc4de"
+        highlight: rgba(223, 163, 202, 0.1)
+        textHighlight: "#7a6a1f99"
+  fonts:
+    # 同上：不加载任何外部网络字体
+    fontOrigin: local
+  links:
+    markdownLinkResolution: shortest
+  contentIndex:
+    enableSiteMap: true
+    enableRSS: true
+plugins:
+  - source: "@quartz-community/created-modified-date"
+    enabled: true
+    options:
+      defaultDateType: modified
+      priority:
+        - frontmatter
+        - git
+        - filesystem
+    order: 10
+  - source: "@quartz-community/syntax-highlighting"
+    enabled: true
+    options:
+      theme:
+        light: github-light
+        dark: github-dark
+      keepBackground: false
+    order: 20
+  - source: "@quartz-community/obsidian-flavored-markdown"
+    enabled: true
+    options:
+      enableInHtmlEmbed: false
+      enableCheckbox: true
+      comments: true
+      highlight: true
+      wikilinks: true
+      callouts: true
+      mermaid: true
+      parseTags: true
+      parseBlockReferences: true
+      enableYouTubeEmbed: true
+      enableVideoEmbed: true
+      foldHeadings: true
+      foldLists: true
+    order: 40
+  - source: "@quartz-community/github-flavored-markdown"
+    enabled: true
+    order: 30
+  - source: "@quartz-community/table-of-contents"
+    enabled: true
+    order: 50
+    layout:
+      position: right
+      priority: 30
+  - source: "@quartz-community/description"
+    enabled: true
+    order: 70
+  - source: "@quartz-community/latex"
+    enabled: true
+    options:
+      # mathjax 把公式直接渲染进页面，不依赖国内不稳定的 jsDelivr CDN（Obsidian 自己也是用 MathJax）
+      renderEngine: mathjax
+    order: 80
+  - source: "@quartz-community/citations"
+    enabled: false
+    order: 85
+  - source: "@quartz-community/ox-hugo"
+    enabled: false
+    order: 91
+  - source: "@quartz-community/roam"
+    enabled: false
+    order: 92
+  - source: "@quartz-themes/core"
+    # 不套用现成的 Obsidian 主题：网站外观由上面的 colors 和 quartz/styles/custom.scss 决定
+    enabled: false
+    options:
+      theme: Minimal
+      mode: both
+  - source: "@quartz-community/explicit-publish"
+    enabled: false
+  - source: "@quartz-community/unlisted-pages"
+    enabled: true
+    options: {}
+    order: 45
+  - source: "@quartz-community/encrypted-pages"
+    enabled: true
+    options:
+      iterations: 600000
+      passwordField: password
+      unlistWhenEncrypted: false
+      outputPath: static/encryptedContentIndex.json
+  - source: "@quartz-community/stacked-pages"
+    enabled: false
+    layout:
+      position: afterBody
+      priority: 50
+      display: all
+  - source: "@quartz-community/alias-redirects"
+    enabled: true
+  - source: "@quartz-community/favicon"
+    enabled: true
+  # 社交分享预览图：生成时要从 Google 下载字体，且中文会显示成方块，先关掉
+  - source: "@quartz-community/og-image"
+    enabled: false
+  # CNAME 文件只在绑定自己的域名时才需要；现在用的是 github.io 的默认地址，先关掉
+  - source: "@quartz-community/cname"
+    enabled: false
+  - source: "@quartz-community/canvas-page"
+    enabled: true
+  - source: "@quartz-community/content-page"
+    enabled: true
+  - source: "@quartz-community/folder-page"
+    enabled: true
+  - source: "@quartz-community/tag-page"
+    enabled: true
+  - source: "@quartz-community/explorer"
+    enabled: true
+    layout:
+      position: left
+      priority: 50
+  - source: "@quartz-community/graph"
+    enabled: true
+    layout:
+      position: right
+      priority: 10
+  - source: "@quartz-community/search"
+    enabled: true
+    layout:
+      position: left
+      priority: 20
+      group: toolbar
+      groupOptions:
+        grow: true
+  - source: "@quartz-community/backlinks"
+    enabled: true
+    layout:
+      position: right
+      priority: 50
+  - source: "@quartz-community/article-title"
+    enabled: true
+    layout:
+      position: beforeBody
+      priority: 10
+  - source: "@quartz-community/content-meta"
+    enabled: true
+    layout:
+      position: beforeBody
+      priority: 20
+  - source: "@quartz-community/tag-list"
+    enabled: true
+    layout:
+      position: beforeBody
+      priority: 30
+  - source: "@quartz-community/page-title"
+    enabled: true
+    layout:
+      position: left
+      priority: 10
+  - source: "@quartz-community/darkmode"
+    enabled: true
+    layout:
+      position: left
+      priority: 30
+      group: toolbar
+  - source: "@quartz-community/reader-mode"
+    enabled: true
+    layout:
+      position: left
+      priority: 35
+      group: toolbar
+  - source: "@quartz-community/breadcrumbs"
+    enabled: true
+    options:
+      rootName: 首页
+      spacerSymbol: "›"
+    layout:
+      position: beforeBody
+      priority: 5
+      condition: not-index
+  - source: "@quartz-community/comments"
+    enabled: false
+    options:
+      provider: giscus
+      options: {}
+    layout:
+      position: afterBody
+      priority: 10
+  - source: "@quartz-community/footer"
+    enabled: true
+    options:
+      links: {}
+    layout:
+      position: footer
+      priority: 50
+  # 首页正文下面列出最近更新的笔记（只在首页显示）
+  - source: "@quartz-community/recent-notes"
+    enabled: true
+    options:
+      title: 最近更新
+      limit: 10
+      showTags: false
+      linkToMore: false
+      hideTagPages: true
+      hideFolderPages: true
+    layout:
+      position: afterBody
+      priority: 50
+      condition: is-index
+  - source: "@quartz-community/spacer"
+    enabled: true
+    options: {}
+    order: 25
+    layout:
+      position: left
+      priority: 25
+      display: mobile-only
+  - source: "@quartz-community/bases-page"
+    enabled: true
+    options: {}
+    order: 50
+  - source: "@quartz-community/note-properties"
+    enabled: true
+    options:
+      includeAll: false
+      includedProperties:
+        - description
+        - tags
+        - aliases
+      excludedProperties: []
+      # 不显示 Obsidian 式的「属性」方框，标签改由下面的 tag-list 以小标签的形式显示
+      hidePropertiesView: true
+    order: 5
+    layout:
+      position: beforeBody
+      priority: 15
+      display: all
+  - source: "@quartz-community/obsidian-plugin-excalidraw"
+    enabled: true
+    options:
+      enableInteraction: true
+      darkMode: auto
+      exportPadding: 20
+    order: 50
+layout:
+  groups:
+    toolbar:
+      priority: 35
+      direction: row
+      gap: 0.5rem
+  byPageType:
+    "404":
+      positions:
+        beforeBody: []
+        left: []
+        right: []
+    content: {}
+    folder:
+      exclude:
+        - reader-mode
+      positions:
+        right: []
+    tag:
+      exclude:
+        - reader-mode
+      positions:
+        right: []
+    canvas: {}
+    bases: {}
