@@ -1,26 +1,27 @@
 @use "./variables.scss" as *;
-@use "./wenkai.scss";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 网站外观。设计上的几条决定（改样式前先看这里）：
 //
 //   1. 一本摊开的笔记本：暖纸色底、墨色字，不用纯黑纯白。颜色在 quartz.config.yaml 的 colors 里。
-//   2. 只用一种字体：霞鹜文楷，正文和标题同一家族，靠字号分层级。代码用系统等宽字体。
-//   3. 霞鹜文楷最粗只有 Medium，所以标题和加粗都是 Medium，绝不让浏览器强行描粗。
+//   2. 用读者电脑自带的屏幕阅读字体，不下载任何网络字体：英文是系统无衬线字体（苹果 SF Pro、
+//      Windows Segoe UI），中文是苹方 / 微软雅黑 / 思源黑体。正文和标题同一家族，靠字号分层级。
+//   3. 标题和加粗用半粗（600）而不是粗体（700），中文不会一片发黑；绝不让浏览器强行描粗。
 //   4. 只有一种强调色（玫紫），只用在链接上。
 //   5. 用细线和留白分隔内容，不用卡片、阴影和色块。
-//   6. 正文一行约 38 个汉字，行距 1.85，方便长时间阅读。
+//   6. 正文一行约 38 个汉字，行距 1.8，方便长时间阅读。
 //   7. 深色模式是同一套设计的另一种呈现：底色更深、不用阴影，各处对比度和浅色模式一致。
 // ─────────────────────────────────────────────────────────────────────────────
 
 // ── 字体 ────────────────────────────────────────────────────────────────────
 :root:root {
-  // 霞鹜文楷还没加载完时，先用系统自带的楷体顶上，换字体时跳动最小
-  --wenkai:
-    "LXGW WenKai", "Kaiti SC", STKaiti, KaiTi, "PingFang SC", "Microsoft YaHei", sans-serif;
-  --titleFont: var(--wenkai);
-  --headerFont: var(--wenkai);
-  --bodyFont: var(--wenkai);
+  // 先列英文字体（中文字符会自动落到后面的中文字体上），再按苹果、Windows、Linux/安卓的顺序列中文字体
+  --sans:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Source Han Sans SC", sans-serif;
+  --titleFont: var(--sans);
+  --headerFont: var(--sans);
+  --bodyFont: var(--sans);
   --codeFont: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
   --measure: 39rem;
   color-scheme: light;
@@ -36,7 +37,13 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-// 标题、加粗、表头一律 Medium
+// Quartz 会按 quartz.config.yaml 里的 typography 给标题单独指定「只有苹方」；
+// 这里换回完整的字体列表，让标题里的英文和正文一样用系统字体，其他系统上也有中文字体可用
+:root :is(h1, h2, h3, h4, h5, h6) {
+  font-family: var(--headerFont);
+}
+
+// 标题、加粗、表头一律半粗
 h1,
 h2,
 h3,
@@ -47,7 +54,7 @@ thead,
 th,
 strong,
 b {
-  font-weight: 500;
+  font-weight: 600;
 }
 
 // ── 正文排版 ─────────────────────────────────────────────────────────────────
@@ -66,14 +73,14 @@ b {
 
 article {
   font-size: 1.0625rem;
-  line-height: 1.85;
+  line-height: 1.8;
   line-break: strict;
   // 中文和英文、数字之间自动留出一点间距（较新的浏览器支持）
   text-autospace: normal;
 
   p,
   li {
-    line-height: 1.85;
+    line-height: 1.8;
   }
 
   p {
@@ -312,7 +319,7 @@ article pre {
 // ── 左侧栏：站名、搜索、目录 ──────────────────────────────────────────────────────
 .page-title {
   font-size: 1.5rem;
-  font-weight: 500;
+  font-weight: 600;
   line-height: 1.3;
 
   a {
@@ -340,7 +347,7 @@ article pre {
 .explorer {
   h2 {
     font-size: 0.95rem;
-    font-weight: 500;
+    font-weight: 600;
   }
 
   a {

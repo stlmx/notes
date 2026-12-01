@@ -13,12 +13,12 @@ configuration:
     - .obsidian
   theme:
     # local = 不从 Google Fonts 加载字体（国内访问不了）。
-    # 霞鹜文楷的网页版放在 quartz/static/fonts/ 里，随网站一起托管，见 quartz/styles/custom.scss
+    # 网站只用读者电脑自带的字体（英文系统字体 + 苹方 / 微软雅黑），完整字体列表见 quartz/styles/custom.scss
     fontOrigin: local
     cdnCaching: false
     typography:
-      header: LXGW WenKai
-      body: LXGW WenKai
+      header: PingFang SC
+      body: PingFang SC
       code: ui-monospace
     # 配色：暖纸色底、墨色字，只有一种强调色（玫紫，取自 Obsidian 里选的强调色并加深到可读）。
     # 正文和辅助文字对底色的对比度都在 4.5:1 以上；不用纯黑纯白。
